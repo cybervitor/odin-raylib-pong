@@ -20,14 +20,23 @@ WINDOW_WIDTH: f32 = 1280
 WINDOW_HEIGHT: f32 = 720
 BACKGROUND_COLOR := rl.Color{160, 200, 255, 255}
 
+Score_zone :: struct {
+	size:     f32,
+	color:    rl.Color,
+	position: rl.Vector2,
+}
 SCORE_ZONE_SIZE: f32 = 20
 SCORE_ZONE_COLOR := rl.Color{255, 255, 255, 150}
-SCORE_ZONE_LEFT := rl.Vector2{0, 0}
-SCORE_ZONE_RIGHT := rl.Vector2{WINDOW_WIDTH - SCORE_ZONE_SIZE, 0}
+Score_zone_left := Score_zone{SCORE_ZONE_SIZE, SCORE_ZONE_COLOR, rl.Vector2{0, 0}}
+Score_zone_right := Score_zone {
+	SCORE_ZONE_SIZE,
+	SCORE_ZONE_COLOR,
+	rl.Vector2{WINDOW_WIDTH - SCORE_ZONE_SIZE, 0},
+}
 
 BALL_BASE_COLOR := rl.Color{0, 0, 255, 255}
 BALL_BASE_SIZE: f32 = 10
-BALL_BASE_SPEED: f32 = 5
+BALL_BASE_SPEED: f32 = 200
 BALL_STARTING_POSITION := rl.Vector2{WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2}
 
 PADDLE_BASE_WIDTH: f32 = 20
@@ -68,7 +77,6 @@ main :: proc() {
 		dt = rl.GetFrameTime()
 
 		// Update Phase
-
 		paddleController(&left_paddle, dt)
 		ballController(&ball, dt)
 		//ball_pos.x = i32(m.sin_f16(1))
@@ -79,7 +87,8 @@ main :: proc() {
 		drawBall(ball)
 		drawPaddle(left_paddle)
 		drawPaddle(right_paddle)
-		drawScoreZones()
+		drawScoreZone(Score_zone_left)
+		drawScoreZone(Score_zone_right)
 		rl.EndDrawing()
 
 	}
@@ -87,8 +96,9 @@ main :: proc() {
 	rl.CloseWindow()
 }
 
+// ############### Controllers ###############
 ballController :: proc(b: ^Ball, dt: f32) {
-	b.position = b.position + b.direction
+	b.position = b.position + (b.direction * dt)
 }
 
 paddleController :: proc(p: ^Paddle, dt: f32) {
@@ -100,18 +110,9 @@ paddleController :: proc(p: ^Paddle, dt: f32) {
 	p.position.y = clamp(p.position.y, 0, WINDOW_HEIGHT - p.size.y)
 }
 
-drawScoreZones :: proc() {
-	rl.DrawRectangleV(
-		SCORE_ZONE_LEFT,
-		rl.Vector2{SCORE_ZONE_SIZE, WINDOW_HEIGHT},
-		SCORE_ZONE_COLOR,
-	)
-	rl.DrawRectangleV(
-		SCORE_ZONE_RIGHT,
-		rl.Vector2{SCORE_ZONE_SIZE, WINDOW_HEIGHT},
-		SCORE_ZONE_COLOR,
-	)
-
+// ############### Renderers ###############
+drawScoreZone :: proc(sz: Score_zone) {
+	rl.DrawRectangleV(sz.position, rl.Vector2{sz.size, WINDOW_HEIGHT}, sz.color)
 }
 
 drawPaddle :: proc(p: Paddle) {
