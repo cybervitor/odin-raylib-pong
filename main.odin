@@ -1,6 +1,6 @@
 package game
 
-import m "core:math"
+import "core:fmt"
 import rl "vendor:raylib"
 
 Ball :: struct {
@@ -79,7 +79,7 @@ main :: proc() {
 		// Update Phase
 		paddleController(&left_paddle, dt)
 		ballController(&ball, dt)
-		//ball_pos.x = i32(m.sin_f16(1))
+		handleCollisions(&ball, left_paddle, right_paddle)
 
 		// Render Phase
 		rl.BeginDrawing()
@@ -108,6 +108,27 @@ paddleController :: proc(p: ^Paddle, dt: f32) {
 		p.position.y += PADDLE_BASE_SPEED * dt
 	}
 	p.position.y = clamp(p.position.y, 0, WINDOW_HEIGHT - p.size.y)
+}
+
+handleCollisions :: proc(b: ^Ball, lp: Paddle, rp: Paddle) {
+	if b.position.y >= WINDOW_HEIGHT || b.position.y <= 0 {
+		b.direction.y *= -1 // Wall bounce
+	}
+
+
+	if (b.position.x <= lp.position.x + lp.size.x) &&
+	   (b.position.y >= lp.position.y && (b.position.y <= lp.position.y + lp.size.y)) {
+		whereHit := (b.position.y - lp.position.y) / lp.size.y
+		if (whereHit >= 0.5) {
+			b.direction.y = -(whereHit - 0.5) * 200
+		} else {
+			b.direction.y = whereHit * 200
+		}
+		b.direction.x *= -1.1
+	}
+	if (b.position.x >= rp.position.x) {
+		b.direction.x *= -1.1
+	}
 }
 
 // ############### Renderers ###############
